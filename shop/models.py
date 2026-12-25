@@ -27,7 +27,9 @@ def clean_phone(value):
 
 
 class StoreSettings(models.Model):
-    notice = models.CharField("bar at the top of the store", max_length=140, blank=True, help_text="Leave empty to hide it.")
+    notice = models.CharField(
+        "bar at the top of the store", max_length=140, blank=True, help_text="Leave empty to hide it."
+    )
     free_delivery_from = models.PositiveIntegerField("free delivery from (Tk)", default=5000)
     phone = models.CharField(max_length=30)
     email = models.EmailField()
@@ -79,20 +81,45 @@ class Colour(models.Model):
 
 class Product(models.Model):
     ART = [
-        ("loafer", "Loafer"), ("oxford", "Oxford"), ("chelsea", "Chelsea boot"), ("boot", "Lace-up boot"), ("sneaker", "Sneaker"),
-        ("pump", "Heeled pump"), ("slide", "Slide"), ("belt", "Belt, steel buckle"), ("beltw", "Belt, brass buckle"), ("braid", "Braided belt"),
-        ("plate", "Belt, plate buckle"), ("tote", "Tote"), ("pack", "Backpack"), ("brief", "Briefcase"), ("moon", "Crossbody"),
-        ("duffel", "Duffel"), ("bifold", "Bifold wallet"), ("card", "Card holder"), ("long", "Long wallet"), ("biker", "Biker jacket"),
-        ("racer", "Racer jacket"), ("watch", "Watch strap"), ("sleeve", "Laptop sleeve"), ("fob", "Key fob"),
+        ("loafer", "Loafer"),
+        ("oxford", "Oxford"),
+        ("chelsea", "Chelsea boot"),
+        ("boot", "Lace-up boot"),
+        ("sneaker", "Sneaker"),
+        ("pump", "Heeled pump"),
+        ("slide", "Slide"),
+        ("belt", "Belt, steel buckle"),
+        ("beltw", "Belt, brass buckle"),
+        ("braid", "Braided belt"),
+        ("plate", "Belt, plate buckle"),
+        ("tote", "Tote"),
+        ("pack", "Backpack"),
+        ("brief", "Briefcase"),
+        ("moon", "Crossbody"),
+        ("duffel", "Duffel"),
+        ("bifold", "Bifold wallet"),
+        ("card", "Card holder"),
+        ("long", "Long wallet"),
+        ("biker", "Biker jacket"),
+        ("racer", "Racer jacket"),
+        ("watch", "Watch strap"),
+        ("sleeve", "Laptop sleeve"),
+        ("fob", "Key fob"),
     ]
     name = models.CharField(max_length=80)
     slug = models.SlugField("link name", unique=True)
     category = models.ForeignKey(Category, models.PROTECT, related_name="products")
     description = models.TextField()
     price = models.PositiveIntegerField("price (Tk)", validators=[MinValueValidator(1)])
-    was_price = models.PositiveIntegerField("old price (Tk)", null=True, blank=True, help_text="Fill in to show the product as reduced.")
-    audience = models.CharField("for", max_length=6, choices=[(x, x) for x in ("Men", "Women", "Unisex")], default="Unisex")
-    photo = models.ImageField(upload_to="products/", blank=True, help_text="Square photos look best. Shown instead of the drawing.")
+    was_price = models.PositiveIntegerField(
+        "old price (Tk)", null=True, blank=True, help_text="Fill in to show the product as reduced."
+    )
+    audience = models.CharField(
+        "for", max_length=6, choices=[(x, x) for x in ("Men", "Women", "Unisex")], default="Unisex"
+    )
+    photo = models.ImageField(
+        upload_to="products/", blank=True, help_text="Square photos look best. Shown instead of the drawing."
+    )
     art = models.CharField("drawing", max_length=10, choices=ART, help_text="Used when there is no photo.")
     badge = models.CharField(max_length=4, blank=True, choices=[("best", "Featured on the home page"), ("new", "New")])
     active = models.BooleanField("in the store", default=True, help_text="Untick to hide it.")
@@ -119,7 +146,9 @@ class Variant(models.Model):
         ordering = ["id"]
         verbose_name = "stock line"
         verbose_name_plural = "stock"
-        constraints = [models.UniqueConstraint(fields=["product", "colour", "size"], name="one_row_per_colour_and_size")]
+        constraints = [
+            models.UniqueConstraint(fields=["product", "colour", "size"], name="one_row_per_colour_and_size")
+        ]
 
     def __str__(self):
         return f"{self.product}, {self.colour}, {self.size}"
@@ -139,7 +168,9 @@ class DeliveryZone(models.Model):
 
 
 class DiscountCode(models.Model):
-    code = models.CharField(max_length=20, unique=True, validators=[RegexValidator(r"^[A-Z0-9]+$", "Use capital letters and numbers only.")])
+    code = models.CharField(
+        max_length=20, unique=True, validators=[RegexValidator(r"^[A-Z0-9]+$", "Use capital letters and numbers only.")]
+    )
     percent = models.PositiveSmallIntegerField("percent off", validators=[MinValueValidator(1), MaxValueValidator(100)])
     active = models.BooleanField(default=True)
     expires = models.DateField("last day", null=True, blank=True)
@@ -159,7 +190,13 @@ def order_number():
 
 class Order(models.Model):
     PLACED, PACKED, COURIER, DELIVERED, CANCELLED = "placed", "packed", "courier", "delivered", "cancelled"
-    STATUS = [(PLACED, "Order placed"), (PACKED, "Packed"), (COURIER, "With courier"), (DELIVERED, "Delivered"), (CANCELLED, "Cancelled")]
+    STATUS = [
+        (PLACED, "Order placed"),
+        (PACKED, "Packed"),
+        (COURIER, "With courier"),
+        (DELIVERED, "Delivered"),
+        (CANCELLED, "Cancelled"),
+    ]
     number = models.CharField(max_length=12, unique=True, default=order_number, editable=False)
     created = models.DateTimeField(auto_now_add=True)
     status = models.CharField(max_length=10, choices=STATUS, default=PLACED)
@@ -201,6 +238,7 @@ class Order(models.Model):
 
 class OrderItem(models.Model):
     """Name and price are copied, so later product edits don't change old orders."""
+
     order = models.ForeignKey(Order, models.CASCADE, related_name="items")
     variant = models.ForeignKey(Variant, models.SET_NULL, null=True, blank=True)
     product_name = models.CharField("product", max_length=80)

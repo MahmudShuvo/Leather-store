@@ -19,7 +19,17 @@ Keep the window open while you use the store. Press Ctrl+C in it to stop. Next t
 
 - Port 8000 already in use: end the last line with `runserver 8001` and open that port instead.
 - Forgot the admin password: `.venv\Scripts\python manage.py changepassword YOURNAME`
-- Run the tests: `.venv\Scripts\python manage.py test`
+- `No matching distribution found` or a `401` during install: your pip is set to a private package index. Sign in to it again, or ask whoever manages it.
+
+## Work on the code
+
+    .venv\Scripts\python -m pip install -r requirements-dev.txt
+    .venv\Scripts\python manage.py test
+    .venv\Scripts\ruff check .
+    .venv\Scripts\ruff format .
+    npx prettier@3 --write shop/static/shop
+
+The last line formats the JavaScript and CSS, and needs Node.js.
 
 ## What each admin page does
 
@@ -52,3 +62,13 @@ Your data is in `db.sqlite3` and your photos are in `media/`. Copy both to back 
 ## Before you put it online
 
 This setup is for your own computer. A live store also needs a host with HTTPS, `DEBUG=0`, `ALLOWED_HOSTS` set to your domain, a production web server for the app, static files and photos, and regular backups. PostgreSQL is a better database than SQLite once you have steady orders. Payment is cash on delivery only until you add a gateway.
+
+| Environment variable | Default | What it does |
+|---|---|---|
+| `DEBUG` | `1` | Set to `0` on a live store |
+| `ALLOWED_HOSTS` | empty | Your domains, separated by commas |
+| `SECRET_KEY` | made on first run in `secret_key.txt` | Signs logins and cookies |
+| `HTTPS` | `1` | With `DEBUG=0`, sends visitors to HTTPS and protects cookies |
+| `BEHIND_PROXY` | `0` | Set to `1` if a proxy handles HTTPS and always sets `X-Forwarded-Proto` |
+
+Order and tracking limits count tries per visitor address. Behind a proxy every visitor can look like one address, so set the limits in the proxy instead.

@@ -1,6 +1,19 @@
+# Python
 .venv/
 __pycache__/
+*.pyc
+.ruff_cache/
+
+# Local data and secrets
 db.sqlite3
+db.sqlite3-journal
 secret_key.txt
+.env
 media/
 staticfiles/
+
+# Editors and system files
+.idea/
+.vscode/
+.DS_Store
+Thumbs.db

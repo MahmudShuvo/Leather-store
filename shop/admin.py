@@ -6,12 +6,27 @@ from django.http import HttpResponse
 from django.utils import timezone
 from django.utils.html import format_html
 
-from .models import LOW_STOCK, Category, Colour, DeliveryZone, DiscountCode, Order, OrderItem, Product, StoreSettings, Variant
+from .models import (
+    LOW_STOCK,
+    Category,
+    Colour,
+    DeliveryZone,
+    DiscountCode,
+    Order,
+    OrderItem,
+    Product,
+    StoreSettings,
+    Variant,
+)
 
 
 class ProductForm(forms.ModelForm):
-    add_colours = forms.ModelMultipleChoiceField(Colour.objects.all(), required=False, label="Colours", widget=forms.CheckboxSelectMultiple)
-    add_sizes = forms.CharField(required=False, label="Sizes", help_text="Separate with commas, such as 40, 41, 42. Leave empty for One size.")
+    add_colours = forms.ModelMultipleChoiceField(
+        Colour.objects.all(), required=False, label="Colours", widget=forms.CheckboxSelectMultiple
+    )
+    add_sizes = forms.CharField(
+        required=False, label="Sizes", help_text="Separate with commas, such as 40, 41, 42. Leave empty for One size."
+    )
     add_stock = forms.IntegerField(required=False, min_value=0, initial=10, label="Stock for each")
 
     class Meta:
@@ -45,9 +60,13 @@ class ProductAdmin(admin.ModelAdmin):
         ("Price", {"fields": [("price", "was_price")]}),
         ("Picture", {"fields": ["photo", "art"]}),
         ("Where it shows", {"fields": ["active", "badge", "position"]}),
-        ("Add many colours and sizes at once", {
-            "fields": ["add_colours", "add_sizes", "add_stock"],
-            "description": "Tick colours, type sizes and save. Every combination is added to the stock table. Existing rows keep their stock."}),
+        (
+            "Add many colours and sizes at once",
+            {
+                "fields": ["add_colours", "add_sizes", "add_stock"],
+                "description": "Tick colours, type sizes and save. Every combination is added to the stock table. Existing rows keep their stock.",
+            },
+        ),
     ]
 
     def get_queryset(self, request):
@@ -67,7 +86,9 @@ class ProductAdmin(admin.ModelAdmin):
         d = form.cleaned_data
         for colour in d.get("add_colours") or []:
             for size in d.get("add_sizes") or ["One size"]:
-                Variant.objects.get_or_create(product=form.instance, colour=colour, size=size, defaults={"stock": d.get("add_stock") or 0})
+                Variant.objects.get_or_create(
+                    product=form.instance, colour=colour, size=size, defaults={"stock": d.get("add_stock") or 0}
+                )
 
 
 class StockFilter(admin.SimpleListFilter):
@@ -77,7 +98,13 @@ class StockFilter(admin.SimpleListFilter):
         return [("out", "Sold out"), ("low", f"{LOW_STOCK} or fewer")]
 
     def queryset(self, request, qs):
-        return qs.filter(stock=0) if self.value() == "out" else qs.filter(stock__lte=LOW_STOCK) if self.value() == "low" else qs
+        return (
+            qs.filter(stock=0)
+            if self.value() == "out"
+            else qs.filter(stock__lte=LOW_STOCK)
+            if self.value() == "low"
+            else qs
+        )
 
 
 @admin.register(Variant)
@@ -117,6 +144,7 @@ def status_action(status, label, description):
             self.message_user(request, f"Changed to {label}: {done}.")
         if skipped:
             self.message_user(request, f"Cancelled orders left as they are: {skipped}.", messages.WARNING)
+
     run.__name__ = f"mark_{status}"
     return admin.action(description=description, permissions=["change"])(run)
 
@@ -165,12 +193,41 @@ class OrderAdmin(admin.ModelAdmin):
         r = HttpResponse("\ufeff", content_type="text/csv; charset=utf-8")
         r["Content-Disposition"] = 'attachment; filename="orders.csv"'
         w = csv.writer(r)
-        w.writerow(["Order", "Date", "Status", "Cash received", "Name", "Phone", "Address", "City", "Area", "Items", "Total Tk"])
+        w.writerow(
+            [
+                "Order",
+                "Date",
+                "Status",
+                "Cash received",
+                "Name",
+                "Phone",
+                "Address",
+                "City",
+                "Area",
+                "Items",
+                "Total Tk",
+            ]
+        )
         for o in queryset.prefetch_related("items"):
             items = "; ".join(f"{i.quantity} x {i.product_name} ({i.colour}, {i.size})" for i in o.items.all())
-            w.writerow([cell(x) for x in (
-                o.number, timezone.localtime(o.created).strftime("%Y-%m-%d %H:%M"), o.get_status_display(), "Yes" if o.paid else "No",
-                o.name, o.phone, o.address, o.city, o.zone, items, o.total)])
+            w.writerow(
+                [
+                    cell(x)
+                    for x in (
+                        o.number,
+                        timezone.localtime(o.created).strftime("%Y-%m-%d %H:%M"),
+                        o.get_status_display(),
+                        "Yes" if o.paid else "No",
+                        o.name,
+                        o.phone,
+                        o.address,
+                        o.city,
+                        o.zone,
+                        items,
+                        o.total,
+                    )
+                ]
+            )
         return r
 
     def has_add_permission(self, request):
@@ -200,7 +257,9 @@ class ColourAdmin(ColourPicker):
 
     @admin.display(description="looks like")
     def swatch(self, obj):
-        return format_html('<span style="display:inline-block;width:40px;height:18px;border-radius:3px;background:{}"></span>', obj.hex)
+        return format_html(
+            '<span style="display:inline-block;width:40px;height:18px;border-radius:3px;background:{}"></span>', obj.hex
+        )
 
 
 @admin.register(DeliveryZone)

@@ -1,0 +1,16 @@
+{% extends "admin/index.html" %}
+{% block content %}
+<div class="figs">
+  {% if perms.shop.view_order %}
+  <a href="{% url 'admin:shop_order_changelist' %}?status__exact=placed"><b>{{ to_pack }}</b>orders to pack</a>
+  <a href="{% url 'admin:shop_order_changelist' %}"><b>{{ today_count }}</b>orders today</a>
+  <a href="{% url 'admin:shop_order_changelist' %}"><b>Tk {{ month_sales }}</b>ordered this month</a>
+  {% endif %}{% if perms.shop.view_variant %}
+  <a href="{% url 'admin:shop_variant_changelist' %}?level=low"><b>{{ low_count }}</b>stock lines low or sold out</a>{% endif %}
+</div>
+<div class="pair">
+  {% if perms.shop.view_order %}<div class="module"><h2>Latest orders</h2>{% if recent %}<table>{% for o in recent %}<tr><td><a href="{% url 'admin:shop_order_change' o.pk %}">{{ o.number }}</a></td><td>{{ o.name }}</td><td>Tk {{ o.total }}</td><td><span class="st st-{{ o.status }}">{{ o.get_status_display }}</span></td></tr>{% endfor %}</table>{% else %}<p>No orders yet. They appear here as soon as someone checks out.</p>{% endif %}</div>{% endif %}
+  {% if perms.shop.view_variant %}<div class="module"><h2>Low stock</h2>{% if low %}<table>{% for v in low %}<tr><td><a href="{% url 'admin:shop_variant_change' v.pk %}">{{ v.product.name }}</a></td><td>{{ v.colour }}, {{ v.size }}</td><td>{% if v.stock %}{{ v.stock }} left{% else %}Sold out{% endif %}</td></tr>{% endfor %}</table>{% else %}<p>Everything is well stocked.</p>{% endif %}</div>{% endif %}
+</div>
+{{ block.super }}
+{% endblock %}

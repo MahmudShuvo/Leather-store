@@ -1,0 +1,73 @@
+{% load static %}<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Phor leather store</title>
+<meta name="description" content="Leather shoes, belts, bags, wallets and jackets, with cash on delivery across Bangladesh.">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='6' fill='%235a0f1c'/%3E%3Cpath d='M6 21h20' stroke='%23f6bb3f' stroke-width='4' stroke-dasharray='5 2.500'/%3E%3C/svg%3E">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Figtree:wght@400;500;600;700&family=Hepta+Slab:wght@600;700&display=swap">
+<link rel="stylesheet" href="{% static 'shop/store.css' %}">
+</head>
+<body>
+{% if s.notice %}<div class="note"><p>{{ s.notice }}</p></div>{% endif %}
+<header>
+  <div class="bar">
+    <a class="logo" href="#home" aria-label="Phor, home">Phor</a>
+    <nav aria-label="Shop" id="nav"></nav>
+    <div class="tools">
+      <button id="sb" aria-label="Search" aria-expanded="false"><svg viewBox="0 0 24 24"><circle cx="10.5" cy="10.5" r="6.5"/><path d="M15.5 15.5 21 21"/></svg></button>
+      <a href="#saved" aria-label="Saved items"><svg viewBox="0 0 24 24"><path d="M12 20S3.5 15 3.5 8.8A4.6 4.6 0 0 1 12 6.4a4.6 4.6 0 0 1 8.500 2.400C20.500 15 12 20 12 20Z"/></svg><b id="wn" hidden></b></a>
+      <button id="cb" aria-label="Open cart"><svg viewBox="0 0 24 24"><path d="M5 8h14l1 13H4L5 8ZM8.500 10.500V7a3.500 3.500 0 0 1 7 0v3.500"/></svg><b id="cn" hidden></b></button>
+    </div>
+  </div>
+  <form id="sf" role="search" hidden><input id="q" type="search" placeholder="Search loafers, black belt, laptop bag" aria-label="Search products"><button class="btn">Search</button></form>
+</header>
+
+<main id="hm">
+<section class="hero">
+  <div>
+    <h1>Leather shoes, belts and bags for every day</h1>
+    <p>Cut from full-grain hides and saddle-stitched. Pick your leather colour, find your size and pay on delivery.</p>
+    <div class="row"><a class="btn" href="#shoes">Shop shoes</a><a class="btn alt" href="#shop">See everything</a></div>
+  </div>
+  <svg id="scene" viewBox="0 0 760 560" preserveAspectRatio="xMidYMax slice" role="img" aria-label="A tan loafer on stacked shoeboxes beside a leather tote, a coiled belt and a wallet"></svg>
+</section>
+<nav class="cats" id="cats" aria-label="Categories"></nav>
+<section class="band"><div class="head"><h2>Everyday picks</h2><a class="link" href="#shop">Shop all products</a></div><div class="grid" id="best"></div></section>
+
+<section class="band hide">
+  <svg viewBox="0 0 520 400" role="img" aria-label="Cross-section of leather: full-grain surface on top, corium below, linen thread stitched through">
+    <path d="M20 90C150 74 330 104 500 84V140C330 158 150 130 20 146Z" fill="#94431f"/>
+    <path d="M20 90C150 74 330 104 500 84V100C330 120 150 90 20 106Z" fill="#c4763f"/>
+    <path d="M20 146C150 130 330 158 500 140V262C330 284 150 256 20 270Z" fill="#dfae7c"/>
+    <g fill="none" stroke="#b97f49" stroke-width="3" stroke-linecap="round"><path d="M30 170c60 30 90-20 150 14s110-14 160 8 90-10 145 2M30 205c50-22 100 26 170 0s120 20 170 2 80 12 118 0M34 240c70-24 110 14 180-4s120 16 270-8"/></g>
+    <g fill="none" stroke="#fff" stroke-width="9" stroke-linecap="round"><path d="M60 82q38-16 76 0M160 83q38-14 76 4M260 90q38-14 76 2M360 92q38-16 76-2"/><path d="M136 270q12 12 24-1M236 271q12 12 24 1M336 275q12 10 24-1" /></g>
+    <g fill="none" stroke="#fff" stroke-width="7" stroke-dasharray="1 0" opacity=".55"><path d="M136 84 160 268M236 88 260 272M336 92 360 272"/></g>
+    <g font-family="Figtree,sans-serif" font-size="19" font-weight="600" fill="#2b0a10"><text x="20" y="48">Grain: the tight outer layer that takes a shine</text><text x="20" y="318">Corium: loose fibres that flex and hold strength</text><text x="20" y="352">Saddle stitch: one cut thread won't unravel</text></g>
+  </svg>
+  <div><h2>What you are paying for</h2>
+    <ul><li><b>The whole surface stays on</b>Full-grain leather is not sanded or coated, so it creases softly and darkens with use.</li><li><b>Soles you can replace</b>Welted shoes and boots can be resoled by a cobbler when the tread goes.</li><li><b>Solid metal parts</b>Buckles and zips are brass or steel. A worn buckle comes off with two screws.</li></ul></div>
+</section>
+<section class="band"><div class="head"><h2>New this season</h2><a class="link" href="#jackets">Shop jackets</a></div><div class="grid" id="fresh"></div></section>
+</main>
+
+<main id="view" class="band" hidden></main>
+
+<section class="band news" id="promo" hidden><div><h2 id="ph"></h2><p style="margin-top:8px" id="pt"></p></div><button class="btn" id="copy">Copy code</button></section>
+<footer class="band">
+  <div class="ft">
+    <div><a class="logo" href="#home">Phor</a><p>Phor is Bangla for a stitch. We make leather goods for people who walk to work, carry too much and want things that last.</p></div>
+    <div id="fc"><h3>Shop</h3></div>
+    <div><h3>Help</h3><a href="#orders">Track an order</a><a href="#delivery">Delivery and returns</a><a href="#sizing">Size guide</a><a href="#care">Leather care</a></div>
+    <div><h3>Contact</h3><a href="tel:{{ s.phone|cut:" " }}">{{ s.phone }}</a><a href="mailto:{{ s.email }}">{{ s.email }}</a><p>{{ s.hours }}</p></div>
+  </div>
+  <small>&copy; {% now "Y" %} Phor. Cash on delivery across Bangladesh.</small>
+</footer>
+<dialog id="cart" aria-labelledby="ct"><div class="top"><h2 id="ct">Your cart</h2><button class="x" id="cx" aria-label="Close cart">&times;</button></div><div id="ci"></div><div id="cs"></div></dialog>
+<div id="toast" role="status"></div>
+{{ data|json_script:"data" }}
+<script src="{% static 'shop/art.js' %}"></script>
+<script src="{% static 'shop/store.js' %}"></script>
+</body>
+</html>
